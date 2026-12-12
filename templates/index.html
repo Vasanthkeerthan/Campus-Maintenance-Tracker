@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campus Maintenance Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-building-columns"></i>
+
+            <div>
+                <h2>Campus Maintenance Tracker</h2>
+                <p>Campus Facilities Management</p>
+            </div>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">VK</div>
+
+            <div>
+                <h4>CH. Vasanth Keerthan</h4>
+                <p>Project Developer</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="dashboard-header">
+
+            <div>
+                <h1>Maintenance Dashboard</h1>
+                <p>Monitor, manage and resolve campus maintenance requests.</p>
+            </div>
+
+            <button class="primary-btn" id="newRequestBtn">
+                <i class="fa-solid fa-plus"></i>
+                New Request
+            </button>
+
+        </div>
+
+        <section class="cards">
+
+            <button class="card total" data-status="all">
+                <div class="card-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+
+                <div>
+                    <p>Total Requests</p>
+                    <h2 id="totalCount">0</h2>
+                </div>
+            </button>
+
+            <button class="card open" data-status="open">
+                <div class="card-icon">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+
+                <div>
+                    <p>Open Requests</p>
+                    <h2 id="openCount">0</h2>
+                </div>
+            </button>
+
+            <button class="card progress" data-status="in_progress">
+                <div class="card-icon">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <div>
+                    <p>In Progress</p>
+                    <h2 id="progressCount">0</h2>
+                </div>
+            </button>
+
+            <button class="card resolved" data-status="resolved">
+                <div class="card-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <p>Resolved</p>
+                    <h2 id="resolvedCount">0</h2>
+                </div>
+            </button>
+
+        </section>
+
+        <section class="resolution-section">
+
+            <div class="resolution-header">
+                <h3>Overall Resolution Rate</h3>
+                <span id="resolutionRate">0%</span>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill"></div>
+            </div>
+
+        </section>
+
+        <section class="request-section">
+
+            <div class="table-header">
+
+                <h2>Maintenance Requests</h2>
+
+                <div class="filters">
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input type="search"
+                               id="searchInput"
+                               placeholder="Search requests..."
+                               aria-label="Search requests">
+                    </div>
+
+                    <select id="statusFilter" aria-label="Filter by status">
+                        <option value="all">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+
+                    <button id="refreshBtn" aria-label="Refresh requests">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requestTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <i class="fa-solid fa-folder-open"></i>
+                <p>No maintenance requests found.</p>
+            </div>
+
+            <div class="table-footer">
+                <p id="recordCount">Loading requests...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="requestModal">
+
+        <div class="modal-header">
+
+            <h2>New Maintenance Request</h2>
+
+            <button id="closeModal" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="requestForm">
+
+            <div class="form-group">
+
+                <label for="location">Location</label>
+
+                <input type="text"
+                       id="location"
+                       name="location"
+                       placeholder="Block B, Room 204"
+                       maxlength="100"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="description">Description</label>
+
+                <textarea id="description"
+                          name="description"
+                          placeholder="Describe the maintenance issue"
+                          maxlength="255"
+                          rows="5"
+                          required></textarea>
+
+                <small id="characterCount">0 / 255</small>
+
+            </div>
+
+            <p id="formError" role="alert"></p>
+
+            <div class="form-buttons">
+
+                <button type="button" id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-btn"
+                        id="submitBtn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Submit Request
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <footer>
+        <p>Campus Maintenance Tracker | Developed by CH. Vasanth Keerthan</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

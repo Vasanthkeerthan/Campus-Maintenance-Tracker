@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 from backend.post import post_api
 from backend.get import get_api
 from backend.patch import patch_api
@@ -11,7 +11,7 @@ app.register_blueprint(patch_api)
 
 @app.route("/")
 def home():
-    return "Campus Maintenance Tracker - CH. Vasanth Keerthan"
+    return render_template("index.html")
 
 if __name__ == "__main__":
     app.run()
