@@ -29,6 +29,11 @@
             </div>
         </div>
 
+        <div class="header-actions">
+            <span id="liveClock"></span>
+            <button id="themeToggle" aria-label="Toggle dark mode"></button>
+        </div>
+
         <div class="profile">
             <div class="avatar">VK</div>
 
@@ -58,63 +63,72 @@
         <section class="cards">
 
             <button class="card total" data-status="all">
-                <div class="card-icon">
+                <span class="card-icon">
                     <i class="fa-solid fa-clipboard-list"></i>
-                </div>
+                </span>
 
-                <div>
-                    <p>Total Requests</p>
-                    <h2 id="totalCount">0</h2>
-                </div>
+                <span>
+                    <span>Total Requests</span>
+                    <strong id="totalCount">&ndash;</strong>
+                </span>
             </button>
 
             <button class="card open" data-status="open">
-                <div class="card-icon">
+                <span class="card-icon">
                     <i class="fa-solid fa-circle-exclamation"></i>
-                </div>
+                </span>
 
-                <div>
-                    <p>Open Requests</p>
-                    <h2 id="openCount">0</h2>
-                </div>
+                <span>
+                    <span>Open Requests</span>
+                    <strong id="openCount">&ndash;</strong>
+                </span>
             </button>
 
             <button class="card progress" data-status="in_progress">
-                <div class="card-icon">
+                <span class="card-icon">
                     <i class="fa-solid fa-screwdriver-wrench"></i>
-                </div>
+                </span>
 
-                <div>
-                    <p>In Progress</p>
-                    <h2 id="progressCount">0</h2>
-                </div>
+                <span>
+                    <span>In Progress</span>
+                    <strong id="progressCount">&ndash;</strong>
+                </span>
             </button>
 
             <button class="card resolved" data-status="resolved">
-                <div class="card-icon">
+                <span class="card-icon">
                     <i class="fa-solid fa-circle-check"></i>
-                </div>
+                </span>
 
-                <div>
-                    <p>Resolved</p>
-                    <h2 id="resolvedCount">0</h2>
-                </div>
+                <span>
+                    <span>Resolved</span>
+                    <strong id="resolvedCount">&ndash;</strong>
+                </span>
             </button>
 
         </section>
 
-        <section class="resolution-section">
-
-            <div class="resolution-header">
-                <h3>Overall Resolution Rate</h3>
-                <span id="resolutionRate">0%</span>
-            </div>
-
-            <div class="progress-bar">
-                <div id="progressFill"></div>
-            </div>
-
-        </section>
+        <div class="analytics">
+            <section class="panel">
+                <div class="resolution-header">
+                    <h2><i class="fa-solid fa-chart-line"></i> Overall Resolution Rate</h2>
+                    <strong id="resolutionRate">&ndash;</strong>
+                </div>
+                <div class="progress-bar"><div id="progressFill"></div></div>
+                <p id="summary"></p>
+                <p id="insight"></p>
+            </section>
+            <section class="panel distribution">
+                <div class="ring">
+                    <canvas hidden id="chart" aria-hidden="true"></canvas>
+                    <span><strong id="chartTotal">&ndash;</strong>Total</span>
+                </div>
+                <div>
+                    <h2>Request Status</h2>
+                    <div id="legend"></div>
+                </div>
+            </section>
+        </div>
 
         <section class="request-section">
 
@@ -123,7 +137,6 @@
                 <h2>Maintenance Requests</h2>
 
                 <div class="filters">
-
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
 
@@ -140,9 +153,11 @@
                         <option value="resolved">Resolved</option>
                     </select>
 
-                    <button id="refreshBtn" aria-label="Refresh requests">
-                        <i class="fa-solid fa-rotate-right"></i>
-                    </button>
+                    <button id="clear" disabled>Clear filters</button>
+
+                    <button id="exportBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+
+                    <button id="refreshBtn" aria-label="Refresh requests" title="Refresh requests">&#8635;</button>
 
                 </div>
 
@@ -175,30 +190,35 @@
             </div>
 
             <div class="table-footer">
-                <p id="recordCount">Loading requests...</p>
+                <p id="recordCount" role="status">Loading requests...</p>
+                <nav id="pages" aria-label="Request pages" hidden>
+                    <button id="prev">Previous</button>
+                    <span id="page"></span>
+                    <button id="next">Next</button>
+                </nav>
             </div>
 
         </section>
 
     </main>
 
-    <dialog id="requestModal">
+    <dialog id="requestModal" aria-labelledby="requestTitle">
 
         <div class="modal-header">
 
-            <h2>New Maintenance Request</h2>
+            <h2 id="requestTitle">New Maintenance Request</h2>
 
             <button id="closeModal" aria-label="Close">
-                <i class="fa-solid fa-xmark"></i>
+                &times;
             </button>
 
         </div>
 
-        <form id="requestForm">
+        <form id="requestForm" novalidate>
 
             <div class="form-group">
 
-                <label for="location">Location</label>
+                <label for="location"><i class="fa-solid fa-location-dot"></i> Location</label>
 
                 <input type="text"
                        id="location"
@@ -211,7 +231,7 @@
 
             <div class="form-group">
 
-                <label for="description">Description</label>
+                <label for="description"><i class="fa-solid fa-align-left"></i> Description</label>
 
                 <textarea id="description"
                           name="description"
@@ -245,14 +265,23 @@
 
     </dialog>
 
+    <dialog id="confirmation" aria-labelledby="confirmTitle" aria-describedby="changeDetails">
+        <h2 id="confirmTitle">Update request status?</h2>
+        <p id="changeDetails"></p>
+        <div class="form-buttons">
+            <button id="keep" autofocus>Cancel</button>
+            <button class="primary-btn" id="confirm">Confirm</button>
+        </div>
+    </dialog>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <footer>
         <p>Campus Maintenance Tracker | Developed by CH. Vasanth Keerthan</p>
     </footer>
 
+    <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" id="chartLibrary"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-
 </body>
 
 </html>
